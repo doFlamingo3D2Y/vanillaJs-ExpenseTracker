@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker Premium</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="index.js"></script>
+</head>
+
+<body>
+
+  <!-- 🔥 ANIMATED BACKGROUND BLOBS -->
+  <div class="bg-anim blob1"></div>
+  <div class="bg-anim blob2"></div>
+  <div class="bg-anim blob3"></div>
+
+  <div class="container">
+
+    <!-- 🔥 TOP BAR -->
+    <div class="topbar">
+      <h1>Expense Tracker</h1>
+
+      <div class="top-right">
+
+        <!-- BUDGET CARD -->
+        <div class="budget-card">
+          <div class="budget-left">
+            <small>Monthly Budget</small>
+            <div class="budget-value" id="budgetValue">₹0</div>
+          </div>
+
+          <div class="budget-controls">
+            <input type="number" id="budgetInput" placeholder="₹">
+            <button id="setBudgetBtn" class="apply-btn small">Set</button>
+          </div>
+        </div>
+
+        <!-- DARK MODE SWITCH -->
+        <label class="switch">
+          <input type="checkbox" id="darkToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 🔥 DASHBOARD -->
+    <div class="dashboard">
+
+      <div class="card income-card">
+        <h3>Total Income</h3>
+        <p id="totalIncome">₹0</p>
+      </div>
+
+      <div class="card expense-card">
+        <h3>Total Expense</h3>
+        <p id="totalExpense">₹0</p>
+      </div>
+
+      <div class="card balance-card">
+        <h3>Net Balance</h3>
+        <p id="netBalance">₹0</p>
+        <div class="budget-bar"><div id="budgetFill"></div></div>
+      </div>
+
+    </div>
+
+    <!-- 🔥 NAVIGATION TABS -->
+    <div class="tabs">
+      <button class="tab active" data-tab="expenses">Expenses</button>
+      <button class="tab" data-tab="search">Search</button>
+      <button class="tab" data-tab="filters">Filters</button>
+      <button class="tab" data-tab="calendar">Calendar</button>
+      <button class="tab" data-tab="chart">Chart</button>
+    </div>
+
+    <!-- ------------------------------------------------------------
+         ⭐ EXPENSES TAB (SUPER CLEAN)
+    ------------------------------------------------------------- -->
+    <section id="tab-expenses" class="tab-panel active">
+
+      <div id="root"></div>
+
+      <div class="pagination">
+        <button id="prevPage">Prev</button>
+        <span id="pageInfo">1 / 1</span>
+        <button id="nextPage">Next</button>
+      </div>
+
+    </section>
+
+    <!-- ------------------------------------------------------------
+         ⭐ SEARCH TAB
+    ------------------------------------------------------------- -->
+    <section id="tab-search" class="tab-panel">
+
+      <div class="search-tab-container">
+
+        <h2 class="tab-title">Search Expenses</h2>
+
+        <input id="searchOnlyInput" class="search-box" placeholder="Search description or category..."/>
+
+        <select id="searchSortSelect" class="search-sort">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="amount_desc">Amount High → Low</option>
+          <option value="amount_asc">Amount Low → High</option>
+        </select>
+
+        <div class="search-chart-card">
+          <h4>Category Breakdown</h4>
+          <canvas id="searchPieChart"></canvas>
+        </div>
+
+        <div id="searchResults"></div>
+
+      </div>
+
+    </section>
+
+    <!-- ------------------------------------------------------------
+         ⭐ FILTER TAB
+    ------------------------------------------------------------- -->
+    <section id="tab-filters" class="tab-panel">
+
+      <div class="filter-tab">
+
+        <div class="filter-header">
+          <h2>Filter Expenses</h2>
+          <p>Apply filters to refine your expense list</p>
+        </div>
+
+        <div class="filters-panel-big">
+
+          <div class="filter-group">
+            <label>Category:</label>
+            <select id="filterCategory">
+              <option value="">All</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Date Range:</label>
+            <div class="date-range">
+              <input type="date" id="filterFrom">
+              <input type="date" id="filterTo">
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label>Type:</label>
+            <select id="filterType">
+              <option value="">All</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+
+          <div class="filter-buttons">
+            <button class="apply-btn" id="applyFilters">Apply</button>
+            <button class="reset-btn" id="clearFilters">Reset</button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------
+         ⭐ CALENDAR TAB (IMPROVED UI)
+    ------------------------------------------------------------- -->
+    <section id="tab-calendar" class="tab-panel">
+
+      <div class="calendar-wrap">
+
+        <div class="calendar-header">
+          <button id="prevMonth">◀</button>
+          <h3 id="calendarMonth">Month Year</h3>
+          <button id="nextMonth">▶</button>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div id="dayList" class="day-list"></div>
+
+      </div>
+
+    </section>
+
+    <!-- ------------------------------------------------------------
+         ⭐ CHART TAB (Pie + Bar + Summary Cards)
+    ------------------------------------------------------------- -->
+    <section id="tab-chart" class="tab-panel">
+
+      <div class="chart-panel">
+
+        <div class="chart-card">
+          <h3>Category Distribution</h3>
+          <canvas id="mainPieChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3>Income vs Expense (Monthly)</h3>
+          <canvas id="barChart"></canvas>
+        </div>
+
+        <div class="summary-cards">
+          <div class="sum-card">
+            <h4>Total Income</h4>
+            <p id="sumIncome">₹0</p>
+          </div>
+
+          <div class="sum-card">
+            <h4>Total Expense</h4>
+            <p id="sumExpense">₹0</p>
+          </div>
+
+          <div class="sum-card">
+            <h4>Top Category</h4>
+            <p id="sumHighest">-</p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- ------------------------------------------------------------
+       ⭐ FAB BUTTON
+  ------------------------------------------------------------- -->
+  <div class="fab" id="fab">+</div>
+
+  <div class="fab-menu hidden" id="fabMenu">
+    <button id="fabAdd">Add Expense</button>
+    <button id="fabUpload">Upload Receipt</button>
+  </div>
+
+  <!-- ------------------------------------------------------------
+       ⭐ ADD MODAL
+  ------------------------------------------------------------- -->
+  <div id="addModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Add Expense</h3>
+      <form id="addForm">
+        <input id="addDes" placeholder="Description" required>
+        <input id="addAmt" type="number" placeholder="Amount" required>
+        <input id="addDate" type="date" required>
+        <select id="addCategory">
+          <option value="Food">Food</option>
+          <option value="Travel">Travel</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Bills">Bills</option>
+          <option value="Other">Other</option>
+        </select>
+        <input type="file" id="addReceipt" accept="image/*">
+
+        <div class="modal-actions">
+          <button type="submit" class="apply-btn">Add</button>
+          <button type="button" id="cancelAdd" class="reset-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------
+       ⭐ EDIT MODAL
+  ------------------------------------------------------------- -->
+  <div id="editModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Edit Expense</h3>
+      <form id="editForm">
+        <input id="editDes" required>
+        <input id="editAmt" type="number" required>
+        <input id="editDate" type="date" required>
+        <select id="editCategory">
+          <option value="Food">Food</option>
+          <option value="Travel">Travel</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Bills">Bills</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <input type="file" id="editReceipt" accept="image/*">
+        <div id="existingReceipt"></div>
+
+        <div class="modal-actions">
+          <button type="submit" class="apply-btn">Save</button>
+          <button type="button" id="cancelEdit" class="reset-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
